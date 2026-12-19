@@ -59,7 +59,7 @@ if "extracted_data" in st.session_state:
     st.divider()
     st.header("AI Document Assistant")
 
-    api_key=st.secrets["459b0a57574c4593b70a2d8f66334bc7.4q2LYlwOLolC7_ajLDvrPa88"]
+    api_key=st.secrets["OLLAMA_API_KEY"]
     model=st.secrets.get("OLLAMA_MODEL","gemma4:31b")
 
     tab1,tab2=st.tabs([
