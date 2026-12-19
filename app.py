@@ -37,9 +37,6 @@ if "extracted_data" in st.session_state:
     col3.metric("OCR Pages",summary["ocr_pages"])
     col4.metric("Text Extraction Pages",summary["text_pages"])
     st.divider()
-    st.subheader("Document Metadata")
-    st.json(data["metadata"])
-    st.subheader("Extracted Content")
     for page in data["pages"]:
         with st.expander(
             f"Page {page['page_number']} | {page['extraction_method']} | {page['character_count']} characters"):
