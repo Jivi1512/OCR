@@ -1,6 +1,5 @@
-
 import streamlit as st
-from pdf_ocr import extract_pdf_data, get_extraction_summary, save_json
+from main import extract_pdf_data, get_extraction_summary, save_json
 st.set_page_config(
     page_title="PDF OCR Extractor",
     layout="wide"
