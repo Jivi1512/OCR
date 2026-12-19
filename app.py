@@ -1,4 +1,5 @@
 import streamlit as st
+from llm import summarize_document, answer_question
 from main import extract_pdf_data, get_extraction_summary, save_json
 st.set_page_config(
     page_title="PDF OCR Extractor",
@@ -53,3 +54,84 @@ if "extracted_data" in st.session_state:
         data=st.session_state["json_data"],
         file_name=f"{data['source_file'].rsplit('.',1)[0]}_extracted.json",
         mime="application/json")
+if "extracted_data" in st.session_state:
+
+    st.divider()
+    st.header("AI Document Assistant")
+
+    api_key=st.secrets["OLLAMA_API_KEY"]
+    model=st.secrets.get("OLLAMA_MODEL","gemma4:31b")
+
+    tab1,tab2=st.tabs([
+        "Document Summarisation",
+        "Ask Questions"
+    ])
+
+    with tab1:
+
+        st.subheader("Generate Document Summary")
+
+        if st.button("Summarise Document"):
+
+            try:
+
+                with st.spinner("Generating summary using Ollama..."):
+
+                    summary=summarize_document(
+                        st.session_state["extracted_data"],
+                        api_key,
+                        model
+                    )
+
+                    st.session_state["ai_summary"]=summary
+
+            except Exception as error:
+                st.error(f"Summarisation failed: {error}")
+
+        if "ai_summary" in st.session_state:
+
+            st.markdown(st.session_state["ai_summary"])
+
+            st.download_button(
+                "Download Summary",
+                data=st.session_state["ai_summary"],
+                file_name="document_summary.txt",
+                mime="text/plain"
+            )
+
+    with tab2:
+
+        st.subheader("Ask Questions About Your Document")
+
+        question=st.text_input(
+            "Enter your question",
+            placeholder="What are the main findings of this document?"
+        )
+
+        if st.button("Get Answer"):
+
+            if not question.strip():
+                st.warning("Please enter a question.")
+
+            else:
+
+                try:
+
+                    with st.spinner("Searching document and generating answer..."):
+
+                        answer=answer_question(
+                            st.session_state["extracted_data"],
+                            question,
+                            api_key,
+                            model
+                        )
+
+                        st.session_state["ai_answer"]=answer
+
+                except Exception as error:
+                    st.error(f"Question answering failed: {error}")
+
+        if "ai_answer" in st.session_state:
+
+            st.markdown("### Answer")
+            st.write(st.session_state["ai_answer"])
